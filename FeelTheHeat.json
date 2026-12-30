@@ -1,0 +1,17 @@
+{
+  "id": "FeelTheHeat",
+  "name": "Feel the Heat",
+  "display_name": "Feel the Heat",
+  "author": [
+    "d0nizam"
+  ],
+  "description": "The air over the score's flames shimmers and carries sparks. It rises as fast as the fire does and gets stronger and taller with it. The settings can make it, or it and the fire, grow by how far over the blind the hand went. 'No speed limit' only shows at very large numbers or a very fast game.",
+  "prefix": "feeltheheat",
+  "main_file": "main.lua",
+  "badge_colour": "FE5F55",
+  "version": "1.0.0",
+  "dependencies": [
+    "Steamodded (>=26.829.0)"
+  ],
+  "icon_path": "icon.png"
+}
