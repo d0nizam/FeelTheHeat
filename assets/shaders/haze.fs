@@ -4,13 +4,15 @@
 precision LOVE_HIGHP_OR_MEDIUMP float;
 #endif
 
+// IMPORTANT: No equals sign on these lines, not in a comment either: on phones Steamodded removes
+// "extern" from a line that has one, and the shader does nothing.
 extern vec2 size;      // the screen
 extern vec4 heat;      // x, y of the base, half width, strength
 extern float high;     // height
 extern float wild;     // width of the waves above the flames' limit
 extern vec4 risen;     // offsets of the three layers, phase of the sway
-extern float block;    // pixel size of the pixelated look, 0 = smooth
-extern Image threads;  // noise: r = value, g, b = its x and y derivatives
+extern float block;    // pixel size of the pixelated look, 0 for the smooth one
+extern Image threads;  // noise: its value in r, its x and y derivatives in g and b
 
 vec3 noise(vec2 p)
 {
