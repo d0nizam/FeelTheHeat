@@ -26,8 +26,8 @@ local PIXEL = 2.5 / 60 -- a pixel of the flames, in game units
 -- over = log10 above intensity 10, seen = the fire's timer in the last frame.
 local burn, hot, high, over, seen = 0, 0, 0, 0, nil
 -- NOTE: times = log10(score / blind), lead = its share of over, wish = intensity by the blind,
--- blaze = the intensity the air uses.
-local times, lead, wish, blaze = 0, 0, 0, 0
+-- blaze = the intensity the air uses, alive = 1 while the fire is fed, down to 0 as it goes out.
+local times, lead, wish, blaze, alive = 0, 0, 0, 0, 0
 
 -- NOTE: {speed, period} of the shader's three noise layers and of the sway. risen = their offsets.
 local LAYERS, risen = {{2.1, 16}, {3.4, 16}, {6.3, 16}, {0.9, 2 * math.pi}}, {0, 0, 0, 0}
@@ -85,8 +85,8 @@ end
 -- (life: per over, too); w = min and max size in flame pixels; push, flutter = sideways movement;
 -- behind = the share drawn under the shader.
 local TIP = {1, 1, 0.88} -- colour at the start
-local SPARK = {most = 110, rate = {4, 1.6, 14}, v = {1.3, 1.5}, w = {1, 3}, life = {0.9, 1.3, 0.5}, push = 2.6, flutter = 0, spin = 0, behind = 0, shrink = 0.6, due = 0}
-local ASH = {most = 60, rate = {2.8, 1.1, 8}, v = {0.75, 0.85}, w = {3, 5}, life = {1.5, 1.7, 0.6}, push = 2.8, flutter = 0.45, spin = 3.5, behind = 0.6, shrink = 0.35, due = 0}
+local SPARK = {most = 110, rate = {4, 1.6, 14}, v = {1.3, 1.5}, w = {1, 1}, life = {0.9, 1.3, 0.5}, push = 2.6, flutter = 0, spin = 0, behind = 0, shrink = 0.6, due = 0}
+local ASH = {most = 60, rate = {2.8, 1.1, 8}, v = {0.75, 0.85}, w = {1, 2}, life = {1.5, 1.7, 0.6}, push = 2.8, flutter = 0.45, spin = 3.5, behind = 0.6, shrink = 0.35, due = 0}
 local KINDS = {{}, {SPARK}, {ASH}, {SPARK, ASH}}
 local sparks = {}
 local function fly(all, rise)
@@ -94,7 +94,7 @@ local function fly(all, rise)
     SPARK.n, ASH.n = 0, 0
     for _, s in ipairs(sparks) do s.kind.n = s.kind.n + 1 end
     for _, kind in ipairs(kinds) do
-        local rate = kind.rate[1] + kind.rate[2] * math.min(blaze, 10) + kind.rate[3] * over
+        local rate = alive * (kind.rate[1] + kind.rate[2] * math.min(blaze, 10) + kind.rate[3] * over)
         kind.due = burn > 0.1 and all[1] and kind.due + rise * rate * (kinds[2] and 0.65 or 1) or 0
         while kind.due >= 1 do
             kind.due = kind.due - 1
@@ -155,9 +155,12 @@ SMODS.ScreenShader({
         local fire = all[1] and all[1].fire
         burn = fire and fire.real_intensity or 0
         blaze = config.measure == 3 and burn > 0.1 and fire.intensity > 0 and math.max(burn, wish) or burn
-        local to = burn > 0.1 and 0.35 + 0.09 * math.min(blaze, 10) or 0
+        -- NOTE: Without a score the fire fades for seconds. Below intensity 1 there is hardly a flame
+        -- left, so the air and the particles end there.
+        alive = burn > 0.1 and (fire.intensity > 0 and 1 or math.min(1, math.max(0, (burn - 1) / 3))) or 0
+        local to = alive * (0.35 + 0.09 * math.min(blaze, 10))
         if G.SETTINGS.reduced_motion or G.OVERLAY_MENU or G.STAGE ~= G.STAGES.RUN or config.intensity == 0 and config.particles == 1 then to, hot, sparks = 0, 0, {} end
-        hot = hot + (to - hot) * math.min(1, dt * (to > hot and 2.5 or 1.3))
+        hot = hot + (to - hot) * math.min(1, dt * 2.5)
         if hot < 0.02 then seen, sparks = nil, {} return false end
         -- NOTE: The game's flames stop growing at intensity 10, the air does not.
         lead = lead + (math.min(1.6, math.max(0, 0.8 * (times - 1))) - lead) * math.min(1, dt * 2.5)

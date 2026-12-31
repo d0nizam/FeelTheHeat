@@ -9,7 +9,7 @@
   "prefix": "feeltheheat",
   "main_file": "main.lua",
   "badge_colour": "FE5F55",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": [
     "Steamodded (>=26.829.0)"
   ],
